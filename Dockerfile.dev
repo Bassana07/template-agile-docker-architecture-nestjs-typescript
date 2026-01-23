@@ -2,12 +2,18 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
+# Installer pnpm
+RUN npm install -g pnpm
 
-RUN npm install
+# Copier uniquement les fichiers de dépendances
+COPY package*.json pnpm-lock.yaml ./
 
+# Installer les dépendances dans l'image
+RUN pnpm install
+
+# Copier le reste du code (sans node_modules grâce à .dockerignore)
 COPY . .
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start:dev"]
+CMD ["pnpm", "run", "start:dev"]
